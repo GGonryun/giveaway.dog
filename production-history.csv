@@ -530,3 +530,4 @@ date,commit,url,target,trigger,result,run
 2026-12-19T07:40:04Z,1f0fe93c6c488ab87e24b166d6c26b4bdbef1f25,https://giveaway-rk290z2xk-charity-games.vercel.app,deployment,deployment,passed,https://github.com/GGonryun/giveaway.dog/actions/runs/50460879960
 2026-12-19T07:41:05Z,1f0fe93c6c488ab87e24b166d6c26b4bdbef1f25,https://www.giveaway.dog,domain,promotion,passed,https://github.com/GGonryun/giveaway.dog/actions/runs/50460965424
 2026-12-19T07:43:30Z,11e9820aa99ff3f70a928c751c138207abaddce6,https://giveaway-nbetivmn3-charity-games.vercel.app,deployment,deployment,passed,https://github.com/GGonryun/giveaway.dog/actions/runs/50461182203
+2026-12-19T07:45:05Z,11e9820aa99ff3f70a928c751c138207abaddce6,https://www.giveaway.dog,domain,promotion,passed,https://github.com/GGonryun/giveaway.dog/actions/runs/50461321406
