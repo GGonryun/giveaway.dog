@@ -146,4 +146,104 @@ describe('PublicXPickerForm', () => {
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
     expect(screen.getByRole('button', { name: 'Pick Winners' })).toBeEnabled();
   });
+
+  it('shows the message of a failed draw that is not about the filters', async () => {
+    fetchMock
+      .mockResolvedValueOnce(json(200, { success: true, data: tweet }))
+      .mockResolvedValueOnce(
+        json(502, {
+          error: {
+            code: 'BAD_GATEWAY',
+            message: 'Could not read the retweeters from X'
+          }
+        })
+      );
+    const user = userEvent.setup();
+    render(<PublicXPickerForm />);
+
+    await loadTweet(user);
+    await user.click(
+      await screen.findByRole('button', { name: 'Pick Winners' })
+    );
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(
+        'Could not read the retweeters from X'
+      )
+    );
+    expect(
+      screen.queryByRole('dialog', { name: 'Not Enough Eligible Entries' })
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Pick Winners' })).toBeEnabled();
+  });
+
+  it('shows a fallback message when a failed draw has no message', async () => {
+    fetchMock
+      .mockResolvedValueOnce(json(200, { success: true, data: tweet }))
+      .mockResolvedValueOnce(json(500, {}));
+    const user = userEvent.setup();
+    render(<PublicXPickerForm />);
+
+    await loadTweet(user);
+    await user.click(
+      await screen.findByRole('button', { name: 'Pick Winners' })
+    );
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(
+        'Could not pick winners. Please try again.'
+      )
+    );
+    expect(
+      screen.queryByRole('dialog', { name: 'Not Enough Eligible Entries' })
+    ).not.toBeInTheDocument();
+  });
+
+  it('shows the message of a failed re-roll that is not about the filters', async () => {
+    fetchMock
+      .mockResolvedValueOnce(json(200, { success: true, data: tweet }))
+      .mockResolvedValueOnce(
+        json(200, {
+          success: true,
+          data: {
+            drawId: 'draw-1',
+            postId: tweet.id,
+            winners: [
+              {
+                id: '2',
+                username: 'winner',
+                name: 'Winner',
+                profileImageUrl: 'https://avatar.vercel.sh/winner',
+                profileUrl: 'https://x.com/winner'
+              }
+            ],
+            postAuthor: {
+              username: 'someone',
+              name: 'Giveaway Dog',
+              profileUrl: 'https://x.com/someone'
+            }
+          }
+        })
+      )
+      .mockResolvedValueOnce(
+        json(400, { success: false, error: 'Invalid X post URL' })
+      );
+    const user = userEvent.setup();
+    render(<PublicXPickerForm />);
+
+    await loadTweet(user);
+    await user.click(
+      await screen.findByRole('button', { name: 'Pick Winners' })
+    );
+    await user.click(
+      await screen.findByRole('button', { name: 'Re-roll Winners' })
+    );
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith('Invalid X post URL')
+    );
+    expect(
+      screen.queryByRole('dialog', { name: 'Not Enough Eligible Entries' })
+    ).not.toBeInTheDocument();
+  });
 });

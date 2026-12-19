@@ -95,6 +95,15 @@ interface TweetData {
   estimatedDurationMs: number;
 }
 
+type PickerErrorResult = {
+  error?: string | { message?: string };
+};
+
+const NOT_ENOUGH_ENTRIES = 'Not enough eligible entries';
+
+const errorMessage = (result: PickerErrorResult) =>
+  typeof result.error === 'string' ? result.error : result.error?.message;
+
 export const PublicXPickerForm: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showLoadingTweet, setShowLoadingTweet] = useState(false);
@@ -132,6 +141,15 @@ export const PublicXPickerForm: React.FC = () => {
     }
   });
 
+  const showPickFailure = (result: PickerErrorResult) => {
+    const message = errorMessage(result);
+    if (message?.startsWith(NOT_ENOUGH_ENTRIES)) {
+      setShowPickError(true);
+      return;
+    }
+    toast.error(message || 'Could not pick winners. Please try again.');
+  };
+
   const onSubmit = async (data: PublicPickerFormSchema) => {
     setIsSubmitting(true);
 
@@ -164,11 +182,9 @@ export const PublicXPickerForm: React.FC = () => {
           setTweetData(result.data);
           setCurrentStep(2);
         } else {
-          const message =
-            typeof result.error === 'string'
-              ? result.error
-              : result.error?.message;
-          toast.error(message || 'Failed to load tweet. Please try again.');
+          toast.error(
+            errorMessage(result) || 'Failed to load tweet. Please try again.'
+          );
         }
       } catch (error) {
         toast.error('An error occurred. Please try again.');
@@ -210,7 +226,7 @@ export const PublicXPickerForm: React.FC = () => {
           setWinnerData(result.data);
           setShowResults(true);
         } else {
-          setShowPickError(true);
+          showPickFailure(result);
         }
       } catch (error) {
         setShowSearching(false);
@@ -254,7 +270,7 @@ export const PublicXPickerForm: React.FC = () => {
       if (result.success) {
         setWinnerData(result.data);
       } else {
-        setShowPickError(true);
+        showPickFailure(result);
       }
     } catch (error) {
       toast.error('An error occurred. Please try again.');
