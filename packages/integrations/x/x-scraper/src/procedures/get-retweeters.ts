@@ -21,13 +21,33 @@ const fetchRetweeterPage = async (
       throw toScrapeBadgerError(error, 'retweeters');
     });
 
+  const { data, dropped } = dropRetweetersWithoutUsername(response.data);
+  if (dropped > 0) {
+    console.info(
+      `[ScrapeBadger] Skipped ${dropped} retweeters without a username for tweet ${tweetId}`
+    );
+  }
+
   parseScrapeBadgerResponse(
     scrapeBadgerRetweetersSchema,
-    { data: compact(response.data), next_cursor: response.nextCursor },
+    { data: compact(data), next_cursor: response.nextCursor },
     'retweeters'
   );
 
-  return response;
+  return dropped > 0 ? { ...response, data } : response;
+};
+
+const dropRetweetersWithoutUsername = <T>(data: T[] | null | undefined) => {
+  if (!Array.isArray(data)) {
+    return { data, dropped: 0 };
+  }
+
+  const kept = data.filter(
+    (entry) =>
+      entry == null || (entry as { username?: unknown }).username != null
+  );
+
+  return { data: kept, dropped: data.length - kept.length };
 };
 
 export const getRetweeters = async ({

@@ -72,6 +72,42 @@ describe('scrapebadger retweeter procedures', () => {
       });
     });
 
+    it('drops the retweeters that X sends without a username or a name', async () => {
+      const withoutHandle = {
+        ...user('2'),
+        username: null,
+        name: null
+      } as unknown as TestUser;
+      m.getRetweeters.mockResolvedValue(
+        page([user('1'), withoutHandle, null, user('3')], {
+          nextCursor: 'c-2',
+          hasMore: true
+        })
+      );
+
+      const result = await getRetweeters({ tweetId: 't-1' });
+
+      expect(result).toEqual({
+        data: [user('1'), null, user('3')],
+        nextCursor: 'c-2',
+        hasMore: true
+      });
+      expect(console.info).toHaveBeenCalledWith(
+        '[ScrapeBadger] Skipped 1 retweeters without a username for tweet t-1'
+      );
+    });
+
+    it('still rejects a retweeter with a username but no name', async () => {
+      m.getRetweeters.mockResolvedValue(
+        page([{ ...user('1'), name: null } as unknown as TestUser])
+      );
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+
+      await expect(getRetweeters({ tweetId: 't-1' })).rejects.toMatchObject({
+        code: 'BAD_GATEWAY'
+      });
+    });
+
     it('returns the raw API response', async () => {
       const response = page([user('1')], { nextCursor: 'c-2', hasMore: true });
       m.getRetweeters.mockResolvedValue(response);
@@ -248,6 +284,28 @@ describe('scrapebadger retweeter procedures', () => {
       const result = await getRetweetersUntil({ tweetId: 't-1' });
 
       expect(ids(result.users)).toEqual(['1', null]);
+    });
+
+    it('collects the other retweeters of a page with users that have no username', async () => {
+      m.getRetweeters
+        .mockResolvedValueOnce(
+          page(
+            [
+              {
+                ...user('1'),
+                username: null,
+                name: null
+              } as unknown as TestUser,
+              user('2')
+            ],
+            { nextCursor: 'c-2', hasMore: true }
+          )
+        )
+        .mockResolvedValueOnce(page([user('3')], { hasMore: false }));
+
+      const result = await getRetweetersUntil({ tweetId: 't-1' });
+
+      expect(ids(result.users)).toEqual(['2', '3']);
     });
 
     it('propagates API errors', async () => {
