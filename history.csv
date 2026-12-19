@@ -292,3 +292,4 @@ date,commit,coverage,server_coverage,frontend_coverage,property_coverage,server_
 2026-11-06T18:23:25Z,79fb1de6f02bc6c62600804c69a03c0e81f7498e,85.73,83.83,74.67,10.39,13475,0,79,0,2813,0,277,0,26,0,136,0,passed,https://github.com/GGonryun/giveaway.dog/actions/runs/42269911354
 2026-11-10T19:34:04Z,d618d59deb9d77b285adbe05d2ffaf3e80788fe8,85.73,83.83,74.67,10.39,13475,0,79,0,2813,0,277,0,26,0,136,0,passed,https://github.com/GGonryun/giveaway.dog/actions/runs/42886204097
 2026-12-19T07:39:56Z,1f0fe93c6c488ab87e24b166d6c26b4bdbef1f25,85.73,83.84,74.67,10.39,13478,0,79,0,2813,0,277,0,26,0,136,0,passed,https://github.com/GGonryun/giveaway.dog/actions/runs/50460738664
+2026-12-19T07:43:16Z,11e9820aa99ff3f70a928c751c138207abaddce6,85.85,83.84,75,10.39,13478,0,79,0,2816,0,277,0,26,0,136,0,passed,https://github.com/GGonryun/giveaway.dog/actions/runs/50461096734
