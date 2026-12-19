@@ -579,21 +579,22 @@ describe('POST /api/pickers/x/public/pick-winners', () => {
   });
 
   describe('winner and author fallbacks', () => {
-    it('returns 502 when ScrapeBadger sends a retweeter without a username or name', async () => {
+    it('skips the retweeters that ScrapeBadger sends without a username or name', async () => {
       m.getRetweeters.mockResolvedValue({
-        data: [retweeter('1', { username: undefined, name: undefined })],
+        data: [
+          retweeter('1', { username: undefined, name: undefined }),
+          retweeter('2')
+        ],
         hasMore: false
       });
 
       const res = await POST(buildRequest(buildBody({ winnersCount: 1 })));
 
-      expect(res.status).toBe(502);
-      expect(await res.json()).toEqual({
-        error: {
-          code: 'BAD_GATEWAY',
-          message: 'Could not read the retweeters from X'
-        }
-      });
+      expect(res.status).toBe(200);
+      const { data } = await res.json();
+      expect(data.winners.map((winner: { id: string }) => winner.id)).toEqual([
+        '2'
+      ]);
     });
 
     it('uses a generated avatar when only the profile image is missing', async () => {
